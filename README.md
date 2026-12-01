@@ -138,7 +138,7 @@ In `--batch`, one failed folder does not stop the others. The process exit code 
 
 **A clip was skipped.** The plan and the report name the file and the reason (probe error, no video, empty, unknown duration). `--strict` stops on the first one. `--verbose` shows the ffmpeg command and stderr. On an ffmpeg failure the last 20 stderr lines are printed anyway.
 
-**Verification failed (exit 3).** The output did not match the target resolution, frame rate, pixel format, stream count, or duration tolerance (0.25 s). The cache is left in place. Delete the bad output and rerun; finished intermediates are reused.
+**Verification failed (exit 3).** The output did not match the target resolution, frame rate, pixel format, or stream count. Audio and video must stay within 0.25 s of each other. The output may run longer than the sum of the clips by 0.25 s plus one frame per cut, because stream-copy concat extends each junction. The cache is left in place. Delete the bad output and rerun; finished intermediates are reused.
 
 **`h264_nvenc` failed.** Use `--encoder x264` or `--encoder auto`. A machine without an NVIDIA encoder is expected to take the x264 path.
 

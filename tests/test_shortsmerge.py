@@ -38,6 +38,7 @@ from shortsmerge.plan import (  # noqa: E402
     snap_fps,
 )
 from shortsmerge.probe import ProbeInfo, _hdr_warning, probe_durations, probe_file  # noqa: E402
+from shortsmerge.verify import duration_tolerance  # noqa: E402
 from shortsmerge.report import chapter_timestamp, chapters_text  # noqa: E402
 from shortsmerge.cli import parse_canvas, parse_fps, parse_jobs  # noqa: E402
 from tests.make_fixtures import ensure_fixtures, synth  # noqa: E402
@@ -137,6 +138,14 @@ class TestPure(unittest.TestCase):
         kept_all, omitted_none = limit_duration(clips, None)
         self.assertEqual(len(kept_all), 3)
         self.assertEqual(omitted_none, 0)
+
+    def test_duration_tolerance_covers_one_frame_per_cut(self) -> None:
+        self.assertAlmostEqual(duration_tolerance(2, 30), 0.25 + 1 / 30)
+        self.assertAlmostEqual(duration_tolerance(1, 30), 0.25)
+        self.assertGreater(duration_tolerance(80, 24), 0.588)
+        self.assertGreater(duration_tolerance(58, 25), 2.280)
+        self.assertGreater(duration_tolerance(200, 25), 7.960)
+        self.assertLess(duration_tolerance(200, 25), 8.3)
 
     def test_clocks(self) -> None:
         self.assertEqual(format_clock(0), "00:00.00")

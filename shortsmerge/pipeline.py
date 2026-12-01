@@ -243,6 +243,7 @@ def _run_single(
             height=options.height,
             fps=fps,
             expected_duration=expected,
+            clip_count=len(intermediates),
             verbose=options.verbose,
         )
         os.replace(partial_out, output)

@@ -9,6 +9,18 @@ from shortsmerge.ffmpeg_util import ffprobe_json
 from shortsmerge.probe import _ratio, _stream_duration
 
 
+def duration_tolerance(clip_count: int, fps: float) -> float:
+    """Allow 0.25s plus one frame at each cut.
+
+    Stream-copy concat can extend the timeline by one frame per junction.
+    A flat 0.25s rejects a correct long compilation. A missing clip is still
+    far outside this limit.
+    """
+    if clip_count < 2 or fps <= 0:
+        return 0.25
+    return 0.25 + (clip_count - 1) / fps
+
+
 def verify_output(
     path: Path,
     *,
@@ -16,6 +28,7 @@ def verify_output(
     height: int,
     fps: float,
     expected_duration: float,
+    clip_count: int,
     verbose: bool = False,
 ) -> tuple[float, float]:
     """Raise AppError(code=3) naming the failed check. Returns (video duration, audio duration)."""
@@ -61,11 +74,13 @@ def verify_output(
             f"video {video_duration:.3f}s and audio {audio_duration:.3f}s differ by "
             f"{abs(video_duration - audio_duration):.3f}s",
         )
-    if abs(video_duration - expected_duration) > 0.25:
+    tolerance = duration_tolerance(clip_count, fps)
+    if abs(video_duration - expected_duration) > tolerance:
         _fail(
             "duration",
             f"output {video_duration:.3f}s differs from the sum of intermediates "
-            f"{expected_duration:.3f}s by {abs(video_duration - expected_duration):.3f}s",
+            f"{expected_duration:.3f}s by {abs(video_duration - expected_duration):.3f}s "
+            f"(limit {tolerance:.3f}s)",
         )
     return video_duration, audio_duration
 
